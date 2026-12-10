@@ -2,7 +2,7 @@ name: Build Registry
 
 on:
   push:
-    branches: [main]
+    branches: [acp-extensions]
     paths:
       - "*/agent.json"
       - "*/icon.svg"
@@ -11,7 +11,7 @@ on:
       - "*.schema.json"
       - "quarantine.json"
   pull_request:
-    branches: [main]
+    branches: [acp-extensions]
     paths:
       - "*/agent.json"
       - "*/icon.svg"
@@ -83,7 +83,7 @@ jobs:
         run: ls -la dist/
 
       - name: Upload artifacts
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/acp-extensions'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: registry
@@ -121,7 +121,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [build, verify-auth]
-    if: always() && !failure() && !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    if: always() && !failure() && !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/acp-extensions'
     runs-on: ubuntu-latest
     permissions:
       contents: write
