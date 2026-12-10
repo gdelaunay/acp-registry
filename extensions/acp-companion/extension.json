@@ -10,7 +10,7 @@
   "level": "intercept",
   "distribution": {
     "npx": {
-      "package": "@gdelaunay/acp-companion@0.1.0"
+      "package": "@gdelaunay/acp-companion@https://github.com/gdelaunay/acp-companion/releases/download/v0.1.0/gdelaunay-acp-companion-0.1.0.tgz"
     }
   }
 }

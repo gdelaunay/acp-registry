@@ -193,6 +193,11 @@ def extract_version_from_url(url: str) -> str | None:
     return None
 
 
+def is_url(value: str) -> bool:
+    """Whether an npm package spec points at a tarball rather than a registry version."""
+    return value.startswith(("https://", "http://"))
+
+
 def validate_distribution_versions(agent_version: str, distribution: dict) -> list[str]:
     """Validate that distribution versions match agent version and don't use 'latest'."""
     errors = []
@@ -220,6 +225,8 @@ def validate_distribution_versions(agent_version: str, distribution: dict) -> li
             errors.append(f"npx package uses '@latest' - use explicit version instead: {package}")
         else:
             pkg_version = extract_npm_package_version(package)
+            if pkg_version and is_url(pkg_version):
+                pkg_version = extract_version_from_url(pkg_version)
             if pkg_version and pkg_version != agent_version:
                 errors.append(
                     f"npx package version ({pkg_version}) doesn't match "
@@ -288,7 +295,11 @@ def validate_distribution_urls(distribution: dict) -> list[str]:
         if dist_type in distribution:
             package = distribution[dist_type].get("package", "")
             pkg_name = extract_npm_package_name(package)
-            if pkg_name and pkg_name not in seen_npm:
+            tarball_url = extract_npm_package_version(package)
+            if tarball_url and is_url(tarball_url):
+                if not url_exists(tarball_url):
+                    errors.append(f"npm tarball URL not accessible: {tarball_url}")
+            elif pkg_name and pkg_name not in seen_npm:
                 seen_npm.add(pkg_name)
                 npm_url = f"https://registry.npmjs.org/{pkg_name}"
                 if not url_exists(npm_url):

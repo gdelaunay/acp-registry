@@ -1099,3 +1099,37 @@ class TestExtensions:
 
         with pytest.raises(SystemExit):
             build_registry(registry_dir=tmp_path)
+
+    def test_accepts_an_npm_tarball_url(self, tmp_path):
+        url = "https://example.com/releases/download/v0.1.0/extension-a-0.1.0.tgz"
+        write_registry(tmp_path, [])
+        write_extension(
+            tmp_path,
+            agent_manifest(
+                "extension-a",
+                "0.1.0",
+                level="read",
+                distribution={"npx": {"package": f"@acp/extension-a@{url}"}},
+            ),
+        )
+
+        build_registry(registry_dir=tmp_path)
+
+        [extension] = read_registries(tmp_path)["registry"]["extensions"]
+        assert extension["distribution"]["npx"]["package"].endswith(url)
+
+    def test_rejects_a_tarball_of_another_version(self, tmp_path):
+        url = "https://example.com/releases/download/v0.2.0/extension-a-0.2.0.tgz"
+        write_registry(tmp_path, [])
+        write_extension(
+            tmp_path,
+            agent_manifest(
+                "extension-a",
+                "0.1.0",
+                level="read",
+                distribution={"npx": {"package": f"@acp/extension-a@{url}"}},
+            ),
+        )
+
+        with pytest.raises(SystemExit):
+            build_registry(registry_dir=tmp_path)

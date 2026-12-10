@@ -10,7 +10,7 @@
   "level": "intercept",
   "distribution": {
     "npx": {
-      "package": "@gdelaunay/acp-shout@0.1.0"
+      "package": "@gdelaunay/acp-shout@https://github.com/gdelaunay/acp-shout/releases/download/v0.1.0/gdelaunay-acp-shout-0.1.0.tgz"
     }
   }
 }
