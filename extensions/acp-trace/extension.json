@@ -1,7 +1,7 @@
 {
   "id": "acp-trace",
   "name": "ACP Trace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Traces sessions, turns, tool calls and permissions, to JSONL and OTLP",
   "repository": "https://github.com/gdelaunay/acp-trace",
   "authors": ["gdelaunay"],
@@ -11,12 +11,14 @@
   "distribution": {
     "binary": {
       "linux-x86_64": {
-        "archive": "https://github.com/gdelaunay/acp-trace/releases/download/v0.1.0/acp-trace-0.1.0-x86_64-unknown-linux-musl.zip",
-        "cmd": "./acp-trace-0.1.0-x86_64-unknown-linux-musl/acp-trace"
+        "archive": "https://github.com/gdelaunay/acp-trace/releases/download/v0.1.1/acp-trace-0.1.1-x86_64-unknown-linux-musl.zip",
+        "cmd": "./acp-trace-0.1.1-x86_64-unknown-linux-musl/acp-trace",
+        "sha256": "fd9bc7a49f4d239a5fb3657911ba153609b6cd57adb89c68805e724057d21975"
       },
       "windows-x86_64": {
-        "archive": "https://github.com/gdelaunay/acp-trace/releases/download/v0.1.0/acp-trace-0.1.0-x86_64-pc-windows-msvc.zip",
-        "cmd": "./acp-trace-0.1.0-x86_64-pc-windows-msvc/acp-trace.exe"
+        "archive": "https://github.com/gdelaunay/acp-trace/releases/download/v0.1.1/acp-trace-0.1.1-x86_64-pc-windows-msvc.zip",
+        "cmd": "./acp-trace-0.1.1-x86_64-pc-windows-msvc/acp-trace.exe",
+        "sha256": "08f401efce4d572e4204a5c67216232b9be8095a9a0139e7f47abd4c84e9b6f9"
       }
     }
   }
