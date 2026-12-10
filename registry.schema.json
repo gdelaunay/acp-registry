@@ -17,6 +17,13 @@
       "items": {
         "$ref": "agent.schema.json"
       }
+    },
+    "extensions": {
+      "type": "array",
+      "description": "List of registered ACP extensions",
+      "items": {
+        "$ref": "extension.schema.json"
+      }
     }
   },
   "additionalProperties": false

@@ -37,6 +37,7 @@ except ImportError:
     HAS_JSONSCHEMA = False
 
 REGISTRY_VERSION = "1.0.0"
+EXTENSIONS_DIR = "extensions"
 REQUIRED_FIELDS = {"id", "name", "version", "description", "license_url", "distribution"}
 VALID_DISTRIBUTION_TYPES = {"binary", "npx", "uvx"}
 VALID_PLATFORMS = {
@@ -57,7 +58,7 @@ REJECTED_ARCHIVE_EXTENSIONS = (".dmg", ".pkg", ".deb", ".rpm", ".msi", ".appimag
 PREVIEW_CHANNEL_VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?")
 
 # Can be overridden via environment variable
-DEFAULT_BASE_URL = "https://cdn.agentclientprotocol.com/registry/v1/latest"
+DEFAULT_BASE_URL = "https://github.com/gdelaunay/acp-registry/releases/latest/download"
 
 # Icon requirements
 PREFERRED_ICON_SIZE = 16
@@ -462,6 +463,28 @@ def load_schema(registry_dir: Path) -> dict | None:
         return None
 
 
+def load_extension_schema(registry_dir: Path, agent_schema: dict | None) -> dict | None:
+    """Load extension.schema.json, with its agent.schema.json reference inlined."""
+    schema_path = registry_dir / "extension.schema.json"
+    if agent_schema is None or not schema_path.exists():
+        return None
+    try:
+        with open(schema_path) as f:
+            schema = json.load(f)
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"Warning: Could not load extension.schema.json: {e}")
+        return None
+    # Inlined rather than resolved, so validation never fetches the agent schema's $id.
+    inlined = {
+        key: value
+        for key, value in agent_schema.items()
+        if key not in ("$id", "$schema", "definitions")
+    }
+    schema["allOf"] = [inlined]
+    schema["definitions"] = agent_schema.get("definitions", {})
+    return schema
+
+
 def validate_against_schema(agent: dict, schema: dict) -> list[str]:
     """Validate agent against JSON schema."""
     if not HAS_JSONSCHEMA:
@@ -671,9 +694,16 @@ def process_entry(
         return None, [f"{entry_dir.name}/icon.svg validation failed:"] + [
             f"  - {e}" for e in icon_errors
         ]
-    entry["icon"] = f"{base_url}/{entry_id}.svg"
+    entry["icon"] = f"{base_url}/{icon_file_name(entry_type, entry_id)}"
 
     return entry, []
+
+
+def icon_file_name(entry_type: str, entry_id: str) -> str:
+    """Icon name in dist/, prefixed for extensions so their ids may match an agent's."""
+    if entry_type == "agent":
+        return f"{entry_id}.svg"
+    return f"{entry_type}-{entry_id}.svg"
 
 
 def check_license_urls(
@@ -805,9 +835,36 @@ def build_registry(
         agents.append(entry)
         print(f"Added agent: {entry['id']} v{entry['version']}")
 
+    extensions = []
+    extensions_dir = registry_dir / EXTENSIONS_DIR
+    extension_schema = load_extension_schema(registry_dir, schema)
+    extension_dirs = sorted(extensions_dir.iterdir()) if extensions_dir.is_dir() else []
+    seen_extension_ids = {}
+    for entry_dir in extension_dirs:
+        if not entry_dir.is_dir() or should_skip_dir(entry_dir.name):
+            continue
+        if agent_ids is not None and entry_dir.name not in agent_ids:
+            continue
+        if not (entry_dir / "extension.json").exists():
+            print(f"Warning: {EXTENSIONS_DIR}/{entry_dir.name}/ has no extension.json, skipping")
+            continue
+        entry, errors = process_entry(
+            entry_dir, "extension.json", "extension", extension_schema, base_url, seen_extension_ids
+        )
+        if errors:
+            for error in errors:
+                print(f"Error: {error}")
+            has_errors = True
+            continue
+        extensions.append(strip_preview(entry))
+        print(f"Added extension: {entry['id']} v{entry['version']}")
+
     if agent_ids is not None:
         for missing_id in sorted(
-            i for i in agent_ids if not (registry_dir / i / "agent.json").is_file()
+            i
+            for i in agent_ids
+            if not (registry_dir / i / "agent.json").is_file()
+            and not (extensions_dir / i / "extension.json").is_file()
         ):
             print(f"Error: agent '{missing_id}' not found")
             has_errors = True
@@ -884,6 +941,7 @@ def build_registry(
 
     if dry_run:
         print(f"\nDry run: validated {len(agents)} agents successfully")
+        print(f"  {len(extensions)} extensions validated")
         print(
             f"  registry.json would contain {len(default_agents)} agents"
             f" (excluded: {', '.join(sorted(DEFAULT_EXCLUDE_IDS))})"
@@ -907,7 +965,7 @@ def build_registry(
     dist_dir.mkdir(exist_ok=True)
 
     # Write registry.json
-    registry = {"version": REGISTRY_VERSION, "agents": default_agents, "extensions": []}
+    registry = {"version": REGISTRY_VERSION, "agents": default_agents, "extensions": extensions}
     output_path = dist_dir / "registry.json"
     with open(output_path, "w") as f:
         json.dump(registry, f, indent=2)
@@ -948,15 +1006,19 @@ def build_registry(
         if icon_src.exists():
             icon_dst = dist_dir / f"{entry_id}.svg"
             icon_dst.write_bytes(icon_src.read_bytes())
+    for entry in extensions:
+        icon_src = extensions_dir / entry["id"] / "icon.svg"
+        icon_dst = dist_dir / icon_file_name("extension", entry["id"])
+        icon_dst.write_bytes(icon_src.read_bytes())
 
     # Copy schema files to dist
-    for schema_file in ("agent.schema.json", "registry.schema.json"):
+    for schema_file in ("agent.schema.json", "extension.schema.json", "registry.schema.json"):
         schema_src = registry_dir / schema_file
         if schema_src.exists():
             schema_dst = dist_dir / schema_file
             schema_dst.write_bytes(schema_src.read_bytes())
 
-    print(f"\nBuilt dist/ with {len(agents)} total agents")
+    print(f"\nBuilt dist/ with {len(agents)} total agents and {len(extensions)} extensions")
     print(
         f"  registry.json: {len(default_agents)} agents"
         f" (excluded: {', '.join(sorted(DEFAULT_EXCLUDE_IDS))})"

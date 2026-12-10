@@ -1,0 +1,16 @@
+{
+  "id": "acp-shout",
+  "name": "ACP Shout",
+  "version": "0.1.0",
+  "description": "Turns every agent reply into uppercase: a minimal intercept extension to try the chain",
+  "repository": "https://github.com/gdelaunay/acp-shout",
+  "authors": ["gdelaunay"],
+  "license": "MIT",
+  "license_url": "https://github.com/gdelaunay/acp-shout/blob/main/LICENSE",
+  "level": "intercept",
+  "distribution": {
+    "npx": {
+      "package": "@gdelaunay/acp-shout@0.1.0"
+    }
+  }
+}

@@ -86,6 +86,8 @@ This is a registry of ACP (Agent Client Protocol) agents. The structure is:
 └── icon.svg        # Icon: 16x16 SVG, monochrome with currentColor (required)
 ```
 
+ACP extensions live under `extensions/<id>/` with `extension.json` (validated against `extension.schema.json`: an agent entry plus a required `level`, one of `read`, `act`, `intercept`) and `icon.svg`. They are listed in the `extensions` array of `dist/registry.json` only, with their icons copied to `dist/extension-<id>.svg`.
+
 **Build process** (`.github/workflows/build_registry.py`):
 
 1. Scans directories for `agent.json` files

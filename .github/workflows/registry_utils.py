@@ -22,6 +22,7 @@ SKIP_DIRS = {
     ".idea",
     "__pycache__",
     "dist",
+    "extensions",
     ".sandbox",
     ".sparkle-space",
     ".ruff_cache",

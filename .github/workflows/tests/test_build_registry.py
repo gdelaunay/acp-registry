@@ -1065,3 +1065,37 @@ class TestCheckLicenseUrls:
         build_registry(registry_dir=tmp_path, agent_ids={"agent-a"})
 
         assert "https://example.com/agent-a/license" not in probed
+
+
+def write_extension(root: Path, manifest: dict) -> None:
+    shutil.copy(REPO_ROOT / "extension.schema.json", root / "extension.schema.json")
+    entry_dir = root / "extensions" / manifest["id"]
+    entry_dir.mkdir(parents=True, exist_ok=True)
+    (entry_dir / "extension.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (entry_dir / "icon.svg").write_text(VALID_ICON)
+
+
+class TestExtensions:
+    def test_lists_extensions_apart_from_agents(self, tmp_path):
+        write_registry(tmp_path, [agent_manifest("agent-a", "1.0.0")])
+        write_extension(tmp_path, agent_manifest("agent-a", "0.1.0", level="intercept"))
+
+        build_registry(registry_dir=tmp_path)
+
+        registry = read_registries(tmp_path)["registry"]
+        assert list(by_id(registry)) == ["agent-a"]
+        [extension] = registry["extensions"]
+        assert extension["level"] == "intercept"
+        assert extension["icon"].endswith("/extension-agent-a.svg")
+        assert (tmp_path / "dist" / "extension-agent-a.svg").is_file()
+        assert (tmp_path / "dist" / "agent-a.svg").is_file()
+        assert "extensions" not in read_registries(tmp_path)["registry-for-jetbrains"]
+
+    @pytest.mark.skipif(not HAS_JSONSCHEMA, reason="jsonschema not installed")
+    @pytest.mark.parametrize("extra", [{}, {"level": "write"}])
+    def test_rejects_a_missing_or_unknown_level(self, tmp_path, extra):
+        write_registry(tmp_path, [])
+        write_extension(tmp_path, agent_manifest("extension-a", "0.1.0", **extra))
+
+        with pytest.raises(SystemExit):
+            build_registry(registry_dir=tmp_path)

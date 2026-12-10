@@ -1,0 +1,23 @@
+{
+  "id": "acp-trace",
+  "name": "ACP Trace",
+  "version": "0.1.0",
+  "description": "Traces sessions, turns, tool calls and permissions, to JSONL and OTLP",
+  "repository": "https://github.com/gdelaunay/acp-trace",
+  "authors": ["gdelaunay"],
+  "license": "MIT",
+  "license_url": "https://github.com/gdelaunay/acp-trace/blob/main/LICENSE",
+  "level": "read",
+  "distribution": {
+    "binary": {
+      "linux-x86_64": {
+        "archive": "https://github.com/gdelaunay/acp-trace/releases/download/v0.1.0/acp-trace-0.1.0-x86_64-unknown-linux-musl.zip",
+        "cmd": "./acp-trace-0.1.0-x86_64-unknown-linux-musl/acp-trace"
+      },
+      "windows-x86_64": {
+        "archive": "https://github.com/gdelaunay/acp-trace/releases/download/v0.1.0/acp-trace-0.1.0-x86_64-pc-windows-msvc.zip",
+        "cmd": "./acp-trace-0.1.0-x86_64-pc-windows-msvc/acp-trace.exe"
+      }
+    }
+  }
+}
