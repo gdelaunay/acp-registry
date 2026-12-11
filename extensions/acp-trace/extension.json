@@ -1,6 +1,6 @@
 {
   "id": "acp-trace",
-  "name": "ACP Trace",
+  "name": "Trace",
   "version": "0.1.1",
   "description": "Traces sessions, turns, tool calls and permissions, to JSONL and OTLP",
   "repository": "https://github.com/gdelaunay/acp-trace",

@@ -1,6 +1,6 @@
 {
   "id": "acp-shout",
-  "name": "ACP Shout",
+  "name": "Shout",
   "version": "0.1.0",
   "description": "Turns every agent reply into uppercase: a minimal intercept extension to try the chain",
   "repository": "https://github.com/gdelaunay/acp-shout",
